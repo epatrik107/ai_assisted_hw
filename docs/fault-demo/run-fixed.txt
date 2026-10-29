@@ -1,0 +1,18 @@
+✔ AC4 edge: expenses of 499.99 with a 500.00 budget show no warning (56.511333ms)
+✔ AC4 edge: expenses of exactly 500.00 show the warning (28.3735ms)
+✔ AC4: expenses above the budget show the warning, and saving is not blocked (26.3925ms)
+✔ AC4 edge: income and expenses of other months do not count towards the budget (25.57675ms)
+✔ AC4: setting the budget again replaces it, and there is one budget per month (31.252167ms)
+✔ AC4 error: a zero, negative or text budget is rejected with 400 (25.068291ms)
+✔ AC4 unit: 499.99 of a 500.00 budget is not reached (0.455208ms)
+✔ AC4 unit: exactly 500.00 of a 500.00 budget is reached (boundary) (0.0385ms)
+✔ AC4 unit: above the budget is reached (0.02925ms)
+✔ AC4 unit: without a budget there is never a warning (0.029084ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 276.774958

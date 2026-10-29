@@ -1,0 +1,12 @@
+--- a/src/budget.js
++++ b/src/budget.js
+@@ -2,7 +2,8 @@
+ // greater than or equal to the budget. Exactly 500.00 of 500.00 is reached.
+ function isBudgetReached(expenseCents, budgetCents) {
+   if (budgetCents === null || budgetCents === undefined) return false;
+-  return expenseCents >= budgetCents;
++  // DELIBERATELY INJECTED FAULT (fault demo, not a real bug): '>' instead of '>='.
++  return expenseCents > budgetCents;
+ }
+ 
+ module.exports = { isBudgetReached };

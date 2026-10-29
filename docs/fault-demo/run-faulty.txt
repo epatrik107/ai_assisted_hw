@@ -1,0 +1,59 @@
+✔ AC4 edge: expenses of 499.99 with a 500.00 budget show no warning (56.616208ms)
+✖ AC4 edge: expenses of exactly 500.00 show the warning (28.821083ms)
+✔ AC4: expenses above the budget show the warning, and saving is not blocked (26.310875ms)
+✔ AC4 edge: income and expenses of other months do not count towards the budget (25.726167ms)
+✔ AC4: setting the budget again replaces it, and there is one budget per month (26.145208ms)
+✔ AC4 error: a zero, negative or text budget is rejected with 400 (24.690875ms)
+✔ AC4 unit: 499.99 of a 500.00 budget is not reached (0.458875ms)
+✖ AC4 unit: exactly 500.00 of a 500.00 budget is reached (boundary) (0.427583ms)
+✔ AC4 unit: above the budget is reached (0.034291ms)
+✔ AC4 unit: without a budget there is never a warning (0.032167ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273.999209
+
+✖ failing tests:
+
+test at test/api/ac4-budget.test.js:30:1
+✖ AC4 edge: expenses of exactly 500.00 show the warning (28.821083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (<repo>/test/api/ac4-budget.test.js:34:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/unit/budget.test.js:9:1
+✖ AC4 unit: exactly 500.00 of a 500.00 budget is reached (boundary) (0.427583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (<repo>/test/unit/budget.test.js:10:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
