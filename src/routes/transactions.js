@@ -42,33 +42,11 @@ function transactionRoutes(db) {
   }
 
   // GET /api/transactions?from=YYYY-MM-DD&to=YYYY-MM-DD&categoryId=N (AC5)
+  // DUAL IMPLEMENTATION: filtering removed on purpose; to be implemented by the second AI tool.
   router.get('/', (req, res) => {
-    const { from, to, categoryId } = req.query;
-    const conditions = ['t.user_id = ?'];
-    const params = [req.userId];
-
-    if (from !== undefined && from !== '') {
-      if (!isValidDate(from)) return res.status(400).json({ error: 'Start date must be in the form YYYY-MM-DD.' });
-      conditions.push('t.date >= ?');
-      params.push(from);
-    }
-    if (to !== undefined && to !== '') {
-      if (!isValidDate(to)) return res.status(400).json({ error: 'End date must be in the form YYYY-MM-DD.' });
-      conditions.push('t.date <= ?');
-      params.push(to);
-    }
-    if (from && to && from > to) {
-      return res.status(400).json({ error: 'Start date must not be after end date.' });
-    }
-    if (categoryId !== undefined && categoryId !== '') {
-      if (!Number.isInteger(Number(categoryId))) return res.status(400).json({ error: 'Invalid category.' });
-      conditions.push('t.category_id = ?');
-      params.push(Number(categoryId));
-    }
-
     const rows = db
-      .prepare(`${SELECT_TRANSACTION} WHERE ${conditions.join(' AND ')} ORDER BY t.date DESC, t.id DESC`)
-      .all(...params);
+      .prepare(`${SELECT_TRANSACTION} WHERE t.user_id = ? ORDER BY t.date DESC, t.id DESC`)
+      .all(req.userId);
     res.json(rows.map(toJson));
   });
 
