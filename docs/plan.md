@@ -88,6 +88,6 @@ Amounts are sent as decimal text (`"1000.00"`) and returned as both `amountCents
 
 A **deliberately injected fault** (clearly labelled, not a real development bug) changes the budget rule from `spent >= budget` to `spent > budget`. The AC4 boundary test at exactly 500.00 fails on the faulty version and passes on the fixed one. The patch and both run outputs are in [fault-demo/](fault-demo/).
 
-## Later: change request
+## Change request
 
-The first version will be tagged `v1.0` in git. The change request is implemented from that tag. Regression tests (the existing AC tests, plus a test that opens a database created by v1.0) show that behaviour and stored data are preserved.
+The first version is tagged `v1.0` in git. The instructor said that no change request will be issued for this project. If a change is made later, it starts from that tag, and regression tests (the existing AC tests, plus a test that opens a database created by v1.0) have to show that behaviour and stored data are preserved.

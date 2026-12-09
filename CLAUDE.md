@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - **Scope:** small individual app with a backend and a frontend; meaningful, testable business rules.
 
-- **Change request:** implemented from the recorded first version (tag `v1.0`), with affected requirements and code identified and **regression tests showing existing behaviour and persisted data are preserved**.
+- **Change request:** the instructor said that none will be issued. If a requirement is changed anyway, it is implemented from the recorded first version (tag `v1.0`), with affected requirements and code identified and **regression tests showing existing behaviour and persisted data are preserved**.
 - **Testing:** every AC mapped to a verification method; at least one normal, two edge, one invalid-input or unauthorised, one regression case; **one test with a faulty and a fixed version plus both run results** (see `docs/fault-demo/`).
 
 - **AI-support files are graded:** keep AGENTS.md, this file and `.claude/` definitions accurate and actually used.
