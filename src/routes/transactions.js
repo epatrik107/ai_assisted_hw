@@ -42,11 +42,41 @@ function transactionRoutes(db) {
   }
 
   // GET /api/transactions?from=YYYY-MM-DD&to=YYYY-MM-DD&categoryId=N (AC5)
-  // DUAL IMPLEMENTATION: filtering removed on purpose; to be implemented by the second AI tool.
   router.get('/', (req, res) => {
-    const rows = db
-      .prepare(`${SELECT_TRANSACTION} WHERE t.user_id = ? ORDER BY t.date DESC, t.id DESC`)
-      .all(req.userId);
+    const { from, to, categoryId } = req.query;
+
+    if (from && !isValidDate(from)) {
+      return res.status(400).json({ error: 'From date must be in the form YYYY-MM-DD.' });
+    }
+    if (to && !isValidDate(to)) {
+      return res.status(400).json({ error: 'To date must be in the form YYYY-MM-DD.' });
+    }
+    if (from && to && from > to) {
+      return res.status(400).json({ error: 'Start date must not be after end date.' });
+    }
+
+    const conditions = ['t.user_id = ?'];
+    const params = [req.userId];
+
+    if (from) {
+      conditions.push('t.date >= ?');
+      params.push(from);
+    }
+    if (to) {
+      conditions.push('t.date <= ?');
+      params.push(to);
+    }
+    if (categoryId !== undefined && categoryId !== '') {
+      const parsedId = Number(categoryId);
+      if (typeof categoryId !== 'string' || !Number.isInteger(parsedId) || parsedId <= 0) {
+        return res.status(400).json({ error: 'Category ID must be a positive integer.' });
+      }
+      conditions.push('t.category_id = ?');
+      params.push(parsedId);
+    }
+
+    const sql = `${SELECT_TRANSACTION} WHERE ${conditions.join(' AND ')} ORDER BY t.date DESC, t.id DESC`;
+    const rows = db.prepare(sql).all(...params);
     res.json(rows.map(toJson));
   });
 
