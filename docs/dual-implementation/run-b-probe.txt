@@ -1,0 +1,10 @@
+200  ?from=&to=&categoryId=             1 item(s)
+200  ?categoryId=2                      0 item(s)
+400  ?categoryId=abc                    Category ID must be a positive integer.
+400  ?categoryId=1.5                    Category ID must be a positive integer.
+400  ?categoryId=-1                     Category ID must be a positive integer.
+200  ?categoryId=1e3                    0 item(s)
+400  ?categoryId=%20                    Category ID must be a positive integer.
+400  ?from=2026-02-30                   From date must be in the form YYYY-MM-DD.
+400  ?from=2026-10-01&from=2026-10-02   From date must be in the form YYYY-MM-DD.
+400  ?from=2026-10-01%27%20OR%201=1     From date must be in the form YYYY-MM-DD.

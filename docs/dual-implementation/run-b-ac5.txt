@@ -1,0 +1,18 @@
+
+> finance-tracker@1.0.0 test:one
+> node --disable-warning=ExperimentalWarning --test --test-reporter=spec test/api/ac5-filtering.test.js
+
+✔ AC5 edge: 1 Oct to 31 Oct with Food lists only the Food items of 1 Oct and 31 Oct (bounds inclusive) (45.1185ms)
+✔ AC5: a date range without category returns both categories inside the range (0.804458ms)
+✔ AC5 edge: a one day range (from = to) returns that day only (0.960583ms)
+✔ AC5: without filters all transactions are listed, newest first (0.848042ms)
+✔ AC5 error: a start date after the end date returns 400 with a message (0.6675ms)
+✔ AC5 error: an invalid date in the filter returns 400 (0.430375ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.878084

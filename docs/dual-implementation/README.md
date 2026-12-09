@@ -4,33 +4,23 @@ The assignment asks for one requirement implemented twice with two different AI 
 
 | | Implementation A | Implementation B |
 |---|---|---|
-| Tool and model | Claude Code, Claude Opus 5.5 | TODO (e.g. Gemini in Antigravity, GitHub Copilot agent mode) |
-| Where | current `main` (first version) | branch `alt/ac5-<tool>` |
+| Tool and model | Claude Code, Claude Opus 5.5 | Antigravity CLI 1.5.25, Gemini 4 Hydrogen (High) |
+| Written on | 28 October 2026 | 10 December 2026 |
+| Code | `main` (first version) | branch [`alt/ac5-antigravity`](https://github.com/epatrik107/ai_assisted_hw/tree/alt/ac5-antigravity), change in [b.diff](b.diff) |
 
 ## Starting point
 
 [remove-filtering.patch](remove-filtering.patch) removes the filtering from the handler, so it returns all of the user's transactions and ignores the query string. With the patch applied, **5 of the 6 AC5 tests fail** ([run-without-filtering.txt](run-without-filtering.txt)); only "without filters all transactions are listed" passes. Lint also reports the now unused `isValidDate` import. This shows the tests really check the feature.
 
-## Steps
+## How B was produced
 
-1. Commit the first version, then create a branch: `git switch -c alt/ac5-<tool>`.
-2. Apply the patch and commit it, so the diff of the second tool is easy to see:
-   ```bash
-   patch -p1 < docs/dual-implementation/remove-filtering.patch
-   git commit -am "Remove AC5 filtering for the dual implementation"
-   ```
-3. Open the project in the second tool, start a **new conversation**, and paste the prompt below unchanged.
-4. Let it work. Note every extra prompt or correction you had to give.
-5. Save the results into this folder on the branch:
-   ```bash
-   npm run test:one -- test/api/ac5-filtering.test.js > docs/dual-implementation/run-b-ac5.txt 2>&1
-   npm test > docs/dual-implementation/run-b-full.txt 2>&1
-   npm run lint > docs/dual-implementation/run-b-lint.txt 2>&1
-   git diff HEAD~1 -- src/routes/transactions.js > docs/dual-implementation/b.diff
-   ```
-6. Commit on the branch, switch back to `main`, and fill in the comparison below (on `main`, linking to the branch).
+1. The tracked files of `v1.0` were exported into an empty folder without git history, the patch was applied and this `dual-implementation` folder was deleted, so the tool could not see implementation A.
+2. The prompt below was given unchanged to Antigravity CLI in non interactive mode (`agy -p`, terminal sandbox on, file edits accepted, an allow list for reading commands, `npm test` and lint). Claude Code started the run on the student's computer and account.
+3. The first two starts stopped before changing anything, because a command (`ls`, then `rg`) was not on the allow list. The list was extended and the same prompt was started again in a new conversation. The third start finished in 48 seconds, with no follow up prompt and no manual correction.
+4. Its first test run inside the sandbox could not connect to the local test server (`EPERM`), so the tool repeated the test commands outside the sandbox. The code did not change between the two runs.
+5. The results were measured again afterwards: [run-b-ac5.txt](run-b-ac5.txt), [run-b-full.txt](run-b-full.txt), [run-b-lint.txt](run-b-lint.txt).
 
-## The prompt (paste unchanged)
+## The prompt (given unchanged)
 
 ```text
 You are working in a small Node.js 22 + Express 5 + SQLite (node:sqlite) project: a
@@ -70,22 +60,40 @@ Then explain your solution in at most 5 sentences, including any assumption you 
 
 ## Comparison
 
-Fill in after both runs. Implementation A is the current code; its results are the normal `npm test` run.
-
-| Criterion | A: Claude Code | B: TODO |
+| Criterion | A: Claude Code | B: Antigravity |
 |---|---|---|
-| AC5 tests passing on the first attempt | 6 / 6 | |
-| Full suite and lint | 58 / 58, lint clean | |
-| Extra prompts or manual corrections needed | | |
-| Lines in the handler | 29 | |
-| How the SQL is built | list of conditions + params array, joined with AND | |
-| Empty parameter (`from=`) treated as "no filter" | yes | |
-| Invalid date / invalid categoryId | 400 / 400 | |
-| from > to message | "Start date must not be after end date." | |
-| User isolation kept (`user_id` filter) | yes | |
-| Changed files outside the task | none | |
-| Readability, could you explain it without AI? | | |
+| AC5 tests with the first version of the code | 6 / 6 | 6 / 6 (after leaving the sandbox, see step 4) |
+| Full suite and lint | 58 / 58, lint clean | 58 / 58, lint clean |
+| Extra prompts or manual corrections needed | none for this feature | none |
+| Lines in the handler | 29 | 37 |
+| How the SQL is built | list of conditions + params array, joined with AND | the same |
+| Order of work | each filter is checked and added in one block | all input is checked first, then the query is built |
+| Empty parameter (`from=`) treated as "no filter" | yes | yes |
+| Invalid date / `categoryId=abc` | 400 / 400 | 400 / 400 |
+| Date error messages | "Start date ..." / "End date ..." | "From date ..." / "To date ..." |
+| from > to message | "Start date must not be after end date." | the same |
+| User isolation kept (`user_id` filter) | yes | yes |
+| Changed files outside the task | none | none |
 
-**Things to check by hand in B** (the tests do not cover all of them): try `?from=&to=` (empty values), `?categoryId=abc`, `?categoryId=<id of another user's category>` (must return an empty list, not their data), and look for any request value concatenated into the SQL string.
+### Cases the six tests do not cover
 
-**Conclusion:** TODO: which version you keep and why, what each tool did better, and the limitation of the comparison. Implementation A was written with the whole project in context, while B got only this prompt and the repository, and six tests cannot cover every edge case.
+[probe.js](probe.js) sends the same requests to both versions as a second user ([run-a-probe.txt](run-a-probe.txt), [run-b-probe.txt](run-b-probe.txt)):
+
+| Request | A | B |
+|---|---|---|
+| all three parameters empty | 200, own list | 200, own list |
+| `categoryId` of another user | 200, empty list | 200, empty list |
+| `categoryId=abc` or `1.5` | 400 | 400 |
+| `categoryId=-1` | 200, empty list | **400** |
+| `categoryId=%20` (a space) | 200, empty list | **400** |
+| `categoryId=1e3` | 200, empty list | 200, empty list |
+| `from=2026-02-30`, `from` given twice, SQL text in `from` | 400 | 400 |
+
+## Conclusion
+
+**Implementation A is kept.** Both meet AC5 in the same way, with parameterised conditions, and neither can return another user's data.
+
+- **Better in B:** the `categoryId` check is stricter. A space is not an integer, yet A answers it with an empty list because `Number(' ')` is `0`, so A misses this point of the prompt. B also stated its assumption (a positive integer, as in the transaction validation).
+- **Better in A:** shorter (29 lines against 37), each filter sits in one place, and the date messages use the same words ("start date", "end date") as the from > to message.
+- **Why A is still the choice:** it is the code of `v1.0`, and the difference only shows in hand made requests, because the form sends category ids from a list. The result is an empty list, not an error or a leak. B's check is the first candidate if the rule is tightened later.
+- **Limitations:** one run per tool and one small feature. A was written in the same session as the whole application and its tests, while B got only the prompt and a copy of the repository. That copy included the AC5 tests, so passing them is weaker evidence than it looks; this is why the probe was added.
